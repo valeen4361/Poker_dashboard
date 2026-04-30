@@ -1,0 +1,13 @@
+# Entornos virtuales
+venv/
+env/
+.env
+
+# Datos sensibles (Excel/CSV)
+*.xlsx
+*.csv
+
+# Extensiones y archivos de sistema
+.antigravity/
+.vscode/
+__pycache__/

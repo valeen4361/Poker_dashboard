@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union PB22 - Dashboard Operativo y Financiero</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <!-- Tabler Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="brand">
+                <i class="ti ti-cards brand-icon"></i>
+                <span class="brand-text">Unión PB22</span>
+            </div>
+            <nav class="nav-menu">
+                <div class="nav-section">MAIN</div>
+                <a href="#" class="nav-item active"><i class="ti ti-layout-dashboard"></i> Dashboard</a>
+                <a href="#" class="nav-item"><i class="ti ti-chart-bar"></i> Analytics</a>
+                
+                <div class="nav-section">OPERATIONS</div>
+                <a href="#" class="nav-item"><i class="ti ti-users"></i> Clubs & Players</a>
+                <a href="#" class="nav-item"><i class="ti ti-history"></i> Activity Logs</a>
+                
+                <div class="nav-section">FINANCE</div>
+                <a href="#" class="nav-item"><i class="ti ti-currency-dollar"></i> Transactions</a>
+                <a href="#" class="nav-item"><i class="ti ti-report-money"></i> P&L Reports</a>
+            </nav>
+            <div class="sidebar-bottom">
+                <a href="#" class="nav-item"><i class="ti ti-settings"></i> Configuración</a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Topbar -->
+            <header class="topbar">
+                <div class="page-title">
+                    <h1>Dashboard Overview</h1>
+                    <p class="subtitle">Monitor operativo y financiero de la red de clubs</p>
+                </div>
+                
+                <div class="global-filters">
+                    <div class="filter-group">
+                        <label>Periodo</label>
+                        <select id="filterPeriod">
+                            <option value="30">Últimos 30 días</option>
+                            <option value="7">Últimos 7 días</option>
+                            <option value="1">Hoy</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Moneda</label>
+                        <select id="filterCurrency">
+                            <option value="base">Moneda Base (USD)</option>
+                            <option value="local">Moneda Local</option>
+                        </select>
+                    </div>
+                    <div class="filter-group role-selector-group">
+                        <label>Simular Rol</label>
+                        <select id="roleSelector">
+                            <option value="Admin">Admin</option>
+                            <option value="Finance">Finance</option>
+                            <option value="Analyst">Analyst</option>
+                            <option value="Viewer">Viewer</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" id="btnExport">
+                        <i class="ti ti-download"></i> Exportar
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard Grid -->
+            <div class="dashboard-grid">
+                
+                <!-- KPIs Row -->
+                <div class="kpi-row">
+                    <div class="glass-card kpi-card">
+                        <div class="kpi-header">
+                            <div class="kpi-icon"><i class="ti ti-users"></i></div>
+                            <span class="kpi-title">Active Players</span>
+                        </div>
+                        <div class="kpi-body">
+                            <h2 id="kpiActivePlayers">--</h2>
+                            <div class="kpi-trend positive" id="kpiActivePlayersTrend">
+                                <i class="ti ti-trending-up"></i> <span>--</span> vs mes anterior
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card kpi-card">
+                        <div class="kpi-header">
+                            <div class="kpi-icon"><i class="ti ti-cards"></i></div>
+                            <span class="kpi-title">Total Hands</span>
+                        </div>
+                        <div class="kpi-body">
+                            <h2 id="kpiTotalHands">--</h2>
+                            <div class="kpi-sparkline" id="sparklineHands"></div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card kpi-card">
+                        <div class="kpi-header">
+                            <div class="kpi-icon"><i class="ti ti-wallet"></i></div>
+                            <span class="kpi-title">Total Fee</span>
+                        </div>
+                        <div class="kpi-body">
+                            <h2 id="kpiTotalFee">--</h2>
+                            <div class="kpi-trend positive" id="kpiTotalFeeTrend">
+                                <i class="ti ti-trending-up"></i> <span>--</span> vs mes anterior
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card kpi-card" id="cardPnl">
+                        <div class="kpi-header">
+                            <div class="kpi-icon"><i class="ti ti-report-money"></i></div>
+                            <span class="kpi-title">P&L Total</span>
+                        </div>
+                        <div class="kpi-body">
+                            <h2 id="kpiPnl">--</h2>
+                            <div class="kpi-subtext">Top 3: <span id="kpiPnlTopClubs">--</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Row 1 -->
+                <div class="charts-row">
+                    <div class="glass-card chart-container col-span-2">
+                        <div class="card-header">
+                            <h3>Actividad y Fees</h3>
+                            <div class="card-actions">
+                                <button class="icon-btn"><i class="ti ti-dots-vertical"></i></button>
+                            </div>
+                        </div>
+                        <div id="combinedChart" class="chart-canvas"></div>
+                    </div>
+                    
+                    <div class="glass-card chart-container">
+                        <div class="card-header">
+                            <h3>Jackpot & Bad Beat</h3>
+                            <div class="card-actions">
+                                <button class="icon-btn"><i class="ti ti-dots-vertical"></i></button>
+                            </div>
+                        </div>
+                        <div id="badBeatChart" class="chart-canvas"></div>
+                    </div>
+                </div>
+
+                <!-- Heatmap Row -->
+                <div class="charts-row">
+                    <div class="glass-card chart-container col-span-3">
+                        <div class="card-header">
+                            <h3>Densidad de Manos por Hora</h3>
+                        </div>
+                        <div id="heatmapChart" class="chart-canvas heatmap-container"></div>
+                    </div>
+                </div>
+
+                <!-- Tables Row -->
+                <div class="tables-row">
+                    <div class="glass-card col-span-3">
+                        <div class="card-header">
+                            <h3>Desglose por Club</h3>
+                            <div class="table-search">
+                                <i class="ti ti-search"></i>
+                                <input type="text" id="searchClub" placeholder="Buscar club...">
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table" id="clubsTable">
+                                <thead>
+                                    <tr>
+                                        <th>Club</th>
+                                        <th>Región</th>
+                                        <th class="text-right">Active Players</th>
+                                        <th class="text-right">Total Hands</th>
+                                        <th class="text-right">Total Fee</th>
+                                        <th class="text-right">Insurance</th>
+                                        <th class="text-right">BB Contrib</th>
+                                        <th class="text-right">BB Payouts</th>
+                                        <th class="text-right pnl-col">P&L</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Populated via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alerts & Events Row -->
+                <div class="charts-row">
+                    <div class="glass-card col-span-2">
+                        <div class="card-header">
+                            <h3>Eventos Recientes de Bad Beat</h3>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table" id="eventsTable">
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>Club</th>
+                                        <th>Jugador</th>
+                                        <th class="text-right">Contribución</th>
+                                        <th class="text-right">Payout</th>
+                                        <th>Notas</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Populated via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="glass-card">
+                        <div class="card-header">
+                            <h3>Alertas del Sistema</h3>
+                        </div>
+                        <div class="alerts-container" id="alertsList">
+                            <!-- Populated via JS -->
+                        </div>
+                        <div class="metadata-panel">
+                            <p><strong>Última Ingesta:</strong> <span id="metaLastIngest">--</span></p>
+                            <p><strong>Data Source:</strong> Main Data Warehouse</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <script type="module" src="js/data-generator.js"></script>
+    <script type="module" src="js/store.js"></script>
+    <script type="module" src="js/dashboard.js"></script>
+</body>
+</html>
